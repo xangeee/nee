@@ -1,0 +1,4 @@
+ridge__B_clean_iterative           341.8s RMSE 2.227±0.832 MAE 1.675 R2med 0.617 MBE +0.129 BA 0.767 MCC 0.541
+lgbm__B_clean_iterative            384.9s RMSE 1.982±0.983 MAE 1.427 R2med 0.703 MBE +0.125 BA 0.805 MCC 0.620
+mlp__B_clean_iterative             511.8s RMSE 2.136±1.063 MAE 1.551 R2med 0.675 MBE +0.172 BA 0.801 MCC 0.612
+lgbm__B_clean_native               290.5s RMSE 1.984±0.982 MAE 1.427 R2med 0.705 MBE +0.129 BA 0.804 MCC 0.616

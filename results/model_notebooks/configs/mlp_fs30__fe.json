@@ -1,0 +1,27 @@
+{
+  "model": "TorchMLPRegressor",
+  "feature_set": "fe",
+  "best_params": {
+    "batch": 512,
+    "dropout": 0.15,
+    "epochs": 80,
+    "hidden": [
+      256,
+      128,
+      64
+    ],
+    "impute": "median",
+    "lr": 0.001,
+    "patience": 10,
+    "random_state": 42,
+    "threads": 2,
+    "val_frac": 0.15,
+    "weight_decay": 0.0001
+  },
+  "feature_selection": {
+    "k": 30,
+    "method": "grouped_perm",
+    "redundancy": 0.95,
+    "n_candidates": 91
+  }
+}

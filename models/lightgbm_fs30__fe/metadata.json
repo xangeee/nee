@@ -1,0 +1,249 @@
+{
+  "model_name": "lightgbm_fs30__fe",
+  "created_utc": "2026-12-22T12:39:14+00:00",
+  "target_column": "nee_vut_ref",
+  "target_unit": "g C m-2 d-1",
+  "sign_convention": "NEE > 0: CO2 source (emission); NEE < 0: CO2 sink (uptake)",
+  "feature_columns": [
+    "apar_nirv",
+    "mtci",
+    "elevation",
+    "par_mean",
+    "ci_re1",
+    "td2m_c",
+    "ci_re3",
+    "gmt_2100_par",
+    "gmt_1500_par",
+    "doy_cos",
+    "ci_re2",
+    "leaf_area_index_low_vegetation",
+    "evaporation_from_bare_soil",
+    "doy_sin",
+    "evi2_trend",
+    "ndvi_mean_15d",
+    "b5",
+    "ndre3",
+    "nbr",
+    "evi",
+    "u_component_of_wind_10m",
+    "volumetric_soil_water_layer_1",
+    "ssrd_mean_7d",
+    "t2m_c",
+    "swc1_mean_30d",
+    "precip_mm",
+    "ndvi_rel_max60",
+    "gmt_0900_par",
+    "ndvi_max_60d",
+    "ssrd_mj"
+  ],
+  "n_features": 30,
+  "onnx_model_path": "model.onnx",
+  "paths_relative_to": "the directory containing this metadata file",
+  "onnx_opset": {
+    "ai.onnx": 17,
+    "ai.onnx.ml": 3
+  },
+  "input": {
+    "name": "features",
+    "dtype": "float64",
+    "shape": [
+      "n_rows",
+      30
+    ],
+    "missing_values": "NaN",
+    "columns": "feature_columns, in this order"
+  },
+  "output": {
+    "name": "nee",
+    "dtype": "float32",
+    "shape": [
+      "n_rows"
+    ],
+    "unit": "g C m-2 d-1"
+  },
+  "estimator": "LGBMRegressor",
+  "inference": "features -> model.onnx -> nee",
+  "preprocessing": {
+    "embedded_in_model_onnx": false,
+    "steps": [],
+    "note": "No imputation or scaling: missing values are passed to the trees as NaN, as in training."
+  },
+  "raw_input": {
+    "required_columns": [
+      "site_id",
+      "year",
+      "month",
+      "day",
+      "temperature_2m",
+      "dewpoint_temperature_2m",
+      "u_component_of_wind_10m",
+      "v_component_of_wind_10m",
+      "surface_solar_radiation_downwards",
+      "surface_sensible_heat_flux",
+      "total_precipitation",
+      "gmt_0900_par",
+      "gmt_1200_par",
+      "gmt_1500_par",
+      "gmt_2100_par",
+      "lst_day",
+      "lst_night",
+      "ndvi",
+      "evi2",
+      "b8",
+      "latitude",
+      "volumetric_soil_water_layer_1",
+      "mtci",
+      "elevation",
+      "ci_re1",
+      "ci_re3",
+      "ci_re2",
+      "leaf_area_index_low_vegetation",
+      "evaporation_from_bare_soil",
+      "b5",
+      "ndre3",
+      "nbr",
+      "evi"
+    ],
+    "missing_value_code": -9999.0,
+    "cleaning": "src.preprocessing.prepare_raw: lower-case column names, date from year/month/day, -9999 -> NaN in numeric columns, sort by site_id and date"
+  },
+  "feature_engineering": {
+    "function": "src.feature_engineering.build_features",
+    "temporal": true,
+    "feature_set": "fe",
+    "history": "rolling windows look back up to 90 days per tower (min_periods=1): pass each tower with at least 90 earlier days, otherwise its first days use shorter windows"
+  },
+  "feature_selection": {
+    "method": "grouped_perm",
+    "k": 30,
+    "n_candidates": 91,
+    "note": "selected once on all training towers; only feature_columns are used"
+  },
+  "inference_entry_point": "from src.inference import NEEPredictor; NEEPredictor('models/lightgbm_fs30__fe').predict(raw_dataframe)",
+  "training": {
+    "n_rows": 44880,
+    "n_towers": 56,
+    "date_min": "2017-01-01",
+    "date_max": "2024-12-31"
+  },
+  "configuration": {
+    "model": "lightgbm",
+    "feature_set": "fe",
+    "best_params": {
+      "learning_rate": 0.0186359578249231,
+      "n_estimators": 1500,
+      "num_leaves": 53,
+      "min_child_samples": 184,
+      "colsample_bytree": 0.3755425962622546,
+      "subsample": 0.569342618539325,
+      "reg_lambda": 0.0100396398553566,
+      "reg_alpha": 0.1302491923107615
+    },
+    "source": "consensus of nested LOSO tuning (lgbm_nested__fe_folds.csv)",
+    "pipeline_params": {
+      "memory": null,
+      "steps": [
+        [
+          "pre",
+          "Pipeline(steps=[('passthrough', 'passthrough')])"
+        ],
+        [
+          "model",
+          "LGBMRegressor(colsample_bytree=0.3755425962622546,\n              learning_rate=0.0186359578249231, min_child_samples=184,\n              n_estimators=1500, n_jobs=2, num_leaves=53, random_state=42,\n              reg_alpha=0.1302491923107615, reg_lambda=0.0100396398553566,\n              subsample=0.569342618539325, subsample_freq=1, verbose=-1)"
+        ]
+      ],
+      "transform_input": null,
+      "verbose": false,
+      "pre": "Pipeline(steps=[('passthrough', 'passthrough')])",
+      "model": "LGBMRegressor(colsample_bytree=0.3755425962622546,\n              learning_rate=0.0186359578249231, min_child_samples=184,\n              n_estimators=1500, n_jobs=2, num_leaves=53, random_state=42,\n              reg_alpha=0.1302491923107615, reg_lambda=0.0100396398553566,\n              subsample=0.569342618539325, subsample_freq=1, verbose=-1)",
+      "pre__memory": null,
+      "pre__steps": [
+        [
+          "passthrough",
+          "passthrough"
+        ]
+      ],
+      "pre__transform_input": null,
+      "pre__verbose": false,
+      "pre__passthrough": "passthrough",
+      "model__boosting_type": "gbdt",
+      "model__class_weight": null,
+      "model__colsample_bytree": 0.3755425962622546,
+      "model__importance_type": "split",
+      "model__learning_rate": 0.0186359578249231,
+      "model__max_depth": -1,
+      "model__min_child_samples": 184,
+      "model__min_child_weight": 0.001,
+      "model__min_split_gain": 0.0,
+      "model__n_estimators": 1500,
+      "model__n_jobs": 2,
+      "model__num_leaves": 53,
+      "model__objective": null,
+      "model__random_state": 42,
+      "model__reg_alpha": 0.1302491923107615,
+      "model__reg_lambda": 0.0100396398553566,
+      "model__subsample": 0.569342618539325,
+      "model__subsample_for_bin": 200000,
+      "model__subsample_freq": 1,
+      "model__verbose": -1
+    },
+    "feature_selection": {
+      "k": 30,
+      "method": "grouped_perm",
+      "redundancy": 0.95,
+      "n_candidates": 91
+    }
+  },
+  "software_versions": {
+    "python": "3.11.7",
+    "numpy": "1.26.4",
+    "pandas": "2.1.4",
+    "sklearn": "1.6.1",
+    "onnx": "1.17.0",
+    "onnxruntime": "1.26.0",
+    "skl2onnx": "1.21.0",
+    "lightgbm": "4.7.0",
+    "catboost": "1.2.10",
+    "torch": "2.15.0+cpu"
+  },
+  "loso_validation": {
+    "description": "Leave-One-Site-Out CV; metrics per validation tower, aggregated across towers",
+    "n_towers": 56,
+    "rmse_mean": 1.9967,
+    "rmse_std": 0.9617,
+    "rmse_median": 1.6909,
+    "mae_mean": 1.4458,
+    "mae_std": 0.8237,
+    "mae_median": 1.2372,
+    "r2_mean": 0.5171,
+    "r2_std": 0.5806,
+    "r2_median": 0.7024,
+    "mbe_mean": 0.1462,
+    "mbe_std": 1.0092,
+    "mbe_median": 0.0934,
+    "r_mean": 0.8049,
+    "r_std": 0.1692,
+    "r_median": 0.8781,
+    "balanced_accuracy_mean": 0.8058,
+    "balanced_accuracy_std": 0.1079,
+    "balanced_accuracy_median": 0.8325,
+    "f1_macro_mean": 0.7941,
+    "f1_macro_std": 0.1191,
+    "f1_macro_median": 0.829,
+    "mcc_mean": 0.6157,
+    "mcc_std": 0.2113,
+    "mcc_median": 0.6687
+  },
+  "onnx_parity_check": {
+    "description": "raw CSV -> NEEPredictor (prepare_raw, build_features, ONNX) vs. the fitted Python model, all training rows",
+    "n_rows": 44880,
+    "n_missing_predictions": 0,
+    "max_abs_diff": 9.527166078271421e-07,
+    "mean_abs_diff": 5.098378970022945e-08,
+    "p99_abs_diff": 4.00229858374956e-07,
+    "n_rows_above_tolerance": 0,
+    "tolerance": 0.001,
+    "sign_agreement": 1.0,
+    "passed": true
+  }
+}

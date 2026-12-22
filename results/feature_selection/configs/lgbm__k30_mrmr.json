@@ -1,0 +1,16 @@
+{
+  "model": "lgbm",
+  "k": 30,
+  "method": "mrmr",
+  "n_candidates": 91,
+  "lgbm_params": {
+    "learning_rate": 0.0186359578249231,
+    "n_estimators": 1500,
+    "num_leaves": 53,
+    "min_child_samples": 184,
+    "colsample_bytree": 0.3755425962622546,
+    "subsample": 0.569342618539325,
+    "reg_lambda": 0.0100396398553566,
+    "reg_alpha": 0.1302491923107615
+  }
+}

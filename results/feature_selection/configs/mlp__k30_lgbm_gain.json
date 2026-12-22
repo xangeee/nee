@@ -1,0 +1,7 @@
+{
+  "model": "mlp",
+  "k": 30,
+  "method": "lgbm_gain",
+  "n_candidates": 91,
+  "lgbm_params": null
+}

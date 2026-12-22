@@ -1,0 +1,68 @@
+{
+  "model": "lightgbm",
+  "feature_set": "fe",
+  "best_params": {
+    "learning_rate": 0.0186359578249231,
+    "n_estimators": 1500,
+    "num_leaves": 53,
+    "min_child_samples": 184,
+    "colsample_bytree": 0.3755425962622546,
+    "subsample": 0.569342618539325,
+    "reg_lambda": 0.0100396398553566,
+    "reg_alpha": 0.1302491923107615
+  },
+  "source": "consensus of nested LOSO tuning (lgbm_nested__fe_folds.csv)",
+  "pipeline_params": {
+    "memory": null,
+    "steps": [
+      [
+        "pre",
+        "Pipeline(steps=[('passthrough', 'passthrough')])"
+      ],
+      [
+        "model",
+        "LGBMRegressor(colsample_bytree=0.3755425962622546,\n              learning_rate=0.0186359578249231, min_child_samples=184,\n              n_estimators=1500, n_jobs=2, num_leaves=53, random_state=42,\n              reg_alpha=0.1302491923107615, reg_lambda=0.0100396398553566,\n              subsample=0.569342618539325, subsample_freq=1, verbose=-1)"
+      ]
+    ],
+    "transform_input": null,
+    "verbose": false,
+    "pre": "Pipeline(steps=[('passthrough', 'passthrough')])",
+    "model": "LGBMRegressor(colsample_bytree=0.3755425962622546,\n              learning_rate=0.0186359578249231, min_child_samples=184,\n              n_estimators=1500, n_jobs=2, num_leaves=53, random_state=42,\n              reg_alpha=0.1302491923107615, reg_lambda=0.0100396398553566,\n              subsample=0.569342618539325, subsample_freq=1, verbose=-1)",
+    "pre__memory": null,
+    "pre__steps": [
+      [
+        "passthrough",
+        "passthrough"
+      ]
+    ],
+    "pre__transform_input": null,
+    "pre__verbose": false,
+    "pre__passthrough": "passthrough",
+    "model__boosting_type": "gbdt",
+    "model__class_weight": null,
+    "model__colsample_bytree": 0.3755425962622546,
+    "model__importance_type": "split",
+    "model__learning_rate": 0.0186359578249231,
+    "model__max_depth": -1,
+    "model__min_child_samples": 184,
+    "model__min_child_weight": 0.001,
+    "model__min_split_gain": 0.0,
+    "model__n_estimators": 1500,
+    "model__n_jobs": 2,
+    "model__num_leaves": 53,
+    "model__objective": null,
+    "model__random_state": 42,
+    "model__reg_alpha": 0.1302491923107615,
+    "model__reg_lambda": 0.0100396398553566,
+    "model__subsample": 0.569342618539325,
+    "model__subsample_for_bin": 200000,
+    "model__subsample_freq": 1,
+    "model__verbose": -1
+  },
+  "feature_selection": {
+    "k": 30,
+    "method": "grouped_perm",
+    "redundancy": 0.95,
+    "n_candidates": 91
+  }
+}

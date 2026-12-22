@@ -1,0 +1,2 @@
+two_stage_hard   234.5s  RMSE 2.146±0.942 (med 1.880)  R2med 0.674  MBE +0.127  BA 0.808  MCC 0.625
+two_stage_soft   235.1s  RMSE 2.083±0.966 (med 1.811)  R2med 0.685  MBE +0.154  BA 0.806  MCC 0.623

@@ -1,0 +1,25 @@
+{
+  "model": "SequenceRegressor",
+  "feature_set": "phys",
+  "best_params": {
+    "batch": 256,
+    "cell": "gru",
+    "dropout": 0.2,
+    "epochs": 40,
+    "ffill_limit": 3,
+    "hidden": 64,
+    "lr": 0.001,
+    "patience": 6,
+    "random_state": 42,
+    "seq_len": 30,
+    "threads": 2,
+    "val_frac": 0.15,
+    "weight_decay": 0.0001
+  },
+  "feature_selection": {
+    "k": 30,
+    "method": "grouped_perm",
+    "redundancy": 0.95,
+    "n_candidates": 75
+  }
+}

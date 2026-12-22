@@ -1,0 +1,2 @@
+[NbConvertApp] Converting notebook notebooks/models/dl_02_gru.ipynb to notebook
+[NbConvertApp] Writing 457413 bytes to notebooks\models\dl_02_gru.ipynb

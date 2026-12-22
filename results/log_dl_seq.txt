@@ -1,0 +1,2 @@
+gru    phys   1523.6s  RMSE 2.147±1.057 (med 1.863)  R2med 0.681  MBE +0.090  BA 0.798  MCC 0.608
+lstm   phys    803.4s  RMSE 2.173±1.055 (med 1.882)  R2med 0.656  MBE +0.158  BA 0.793  MCC 0.598

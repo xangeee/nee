@@ -1,0 +1,22 @@
+# Tested with Python 3.11.7 (Anaconda) on Windows
+numpy==1.26.4
+pandas==2.1.4
+scipy==1.11.4
+scikit-learn==1.6.1
+matplotlib==3.8.0
+seaborn==0.12.2
+xgboost==3.2.0
+lightgbm==4.7.0
+catboost==1.2.10
+optuna==5.1.0
+shap==0.46.0
+torch==2.15.0          # CPU build: pip install torch --index-url https://download.pytorch.org/whl/cpu
+# ONNX export (src/export_onnx.py) and production inference (src/inference.py)
+onnx==1.17.0
+onnxruntime==1.26.0
+skl2onnx==1.21.0
+protobuf==3.20.3
+joblib
+nbformat
+nbconvert
+jupyter

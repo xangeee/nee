@@ -1,0 +1,7 @@
+{
+  "model": "mlp",
+  "k": 25,
+  "method": "grouped_perm",
+  "n_candidates": 91,
+  "lgbm_params": null
+}

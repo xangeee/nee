@@ -1,0 +1,62 @@
+mean      fe       46.6s  RMSE 3.670±1.134 (med 3.608)  R2med -0.032  MBE +0.133  BA 0.500  MCC 0.000
+linear    fe       53.1s  RMSE 2.214±0.824 (med 2.060)  R2med 0.613  MBE +0.122  BA 0.766  MCC 0.539
+joblib.externals.loky.process_executor._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "C:\Users\xange\anaconda3\Lib\site-packages\joblib\externals\loky\process_executor.py", line 428, in _process_worker
+    r = call_item()
+        ^^^^^^^^^^^
+  File "C:\Users\xange\anaconda3\Lib\site-packages\joblib\externals\loky\process_executor.py", line 275, in __call__
+    return self.fn(*self.args, **self.kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\xange\anaconda3\Lib\site-packages\joblib\_parallel_backends.py", line 620, in __call__
+    return self.func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\xange\anaconda3\Lib\site-packages\joblib\parallel.py", line 288, in __call__
+    return [func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\xange\anaconda3\Lib\site-packages\joblib\parallel.py", line 288, in <listcomp>
+    return [func(*args, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\xange\Downloads\NEE\model_training\src\validation.py", line 29, in _fit_predict_fold
+    model = make_model()
+            ^^^^^^^^^^^^
+  File "C:\Users\xange\Downloads\NEE\model_training\scripts\run_ml.py", line 59, in <lambda>
+    make = (lambda f=factory, t=threads: f(n_jobs=t)) if threads else factory
+                                         ^^^^^^^^^^^
+  File "C:\Users\xange\Downloads\NEE\model_training\src\models.py", line 85, in hist_gradient_boosting
+    return _pipe(HistGradientBoostingRegressor(**params), **NATIVE)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: HistGradientBoostingRegressor.__init__() got an unexpected keyword argument 'n_jobs'
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\xange\Downloads\NEE\model_training\scripts\run_ml.py", line 73, in <module>
+    main()
+  File "C:\Users\xange\Downloads\NEE\model_training\scripts\run_ml.py", line 61, in main
+    pred = run_loso(make, d, cols, n_jobs=jobs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\xange\Downloads\NEE\model_training\src\validation.py", line 47, in run_loso
+    res = Parallel(n_jobs=n_jobs, verbose=verbose)(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\xange\anaconda3\Lib\site-packages\joblib\parallel.py", line 1098, in __call__
+    self.retrieve()
+  File "C:\Users\xange\anaconda3\Lib\site-packages\joblib\parallel.py", line 975, in retrieve
+    self._output.extend(job.get(timeout=self.timeout))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\xange\anaconda3\Lib\site-packages\joblib\_parallel_backends.py", line 567, in wrap_future_result
+    return future.result(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\xange\anaconda3\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\xange\anaconda3\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+TypeError: HistGradientBoostingRegressor.__init__() got an unexpected keyword argument 'n_jobs'
+hgb       fe     7652.1s  RMSE 2.062±1.040 (med 1.743)  R2med 0.706  MBE +0.173  BA 0.804  MCC 0.614
+xgb       fe     9537.2s  RMSE 2.047±1.044 (med 1.801)  R2med 0.691  MBE +0.182  BA 0.805  MCC 0.619
+catboost  fe      331.0s  RMSE 2.043±1.026 (med 1.723)  R2med 0.699  MBE +0.155  BA 0.805  MCC 0.626
+svr       fe       91.2s  RMSE 2.044±0.925 (med 1.847)  R2med 0.669  MBE +0.155  BA 0.791  MCC 0.594
+gbr       fe    33721.0s  RMSE 2.083±1.119 (med 1.760)  R2med 0.688  MBE +0.193  BA 0.799  MCC 0.609

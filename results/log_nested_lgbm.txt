@@ -1,0 +1,4 @@
+[Parallel(n_jobs=10)]: Using backend LokyBackend with 10 concurrent workers.
+[Parallel(n_jobs=10)]: Done  49 out of  56 | elapsed: 97.0min remaining: 13.9min
+[Parallel(n_jobs=10)]: Done  56 out of  56 | elapsed: 103.9min finished
+lgbm_nested__fe 6237s RMSE 1.980±0.962 (med 1.676) R2med 0.710 MBE +0.115 BA 0.805 MCC 0.620

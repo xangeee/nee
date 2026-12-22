@@ -1,0 +1,9 @@
+ridge__A_base                       18.3s RMSE 2.223±0.827 MAE 1.675 R2med 0.610 MBE +0.126 BA 0.767 MCC 0.542
+lgbm__A_base                       431.2s RMSE 1.980±0.977 MAE 1.423 R2med 0.701 MBE +0.124 BA 0.806 MCC 0.620
+mlp__A_base                        240.4s RMSE 2.104±1.050 MAE 1.524 R2med 0.714 MBE +0.151 BA 0.803 MCC 0.620
+ridge__A_clean                       9.3s RMSE 2.220±0.828 MAE 1.674 R2med 0.611 MBE +0.126 BA 0.767 MCC 0.541
+lgbm__A_clean                      119.7s RMSE 1.984±0.982 MAE 1.427 R2med 0.705 MBE +0.129 BA 0.804 MCC 0.616
+mlp__A_clean                       146.6s RMSE 2.132±1.072 MAE 1.541 R2med 0.694 MBE +0.160 BA 0.800 MCC 0.610
+ridge__A_clean_age                   8.0s RMSE 2.219±0.830 MAE 1.673 R2med 0.613 MBE +0.122 BA 0.767 MCC 0.542
+lgbm__A_clean_age                  110.5s RMSE 1.978±0.983 MAE 1.426 R2med 0.705 MBE +0.131 BA 0.805 MCC 0.617
+mlp__A_clean_age                   167.9s RMSE 2.157±1.051 MAE 1.554 R2med 0.658 MBE +0.151 BA 0.802 MCC 0.613

@@ -1,0 +1,9 @@
+lgbm      raw     108.6s  RMSE 2.101±1.101 (med 1.767)  R2med 0.675  MBE +0.209  BA 0.796  MCC 0.603
+ridge     raw       9.5s  RMSE 2.349±0.830 (med 2.208)  R2med 0.584  MBE +0.162  BA 0.769  MCC 0.543
+rf        raw   13574.9s  RMSE 2.104±1.016 (med 1.786)  R2med 0.677  MBE +0.201  BA 0.800  MCC 0.610
+lgbm      phys    200.4s  RMSE 2.061±1.072 (med 1.747)  R2med 0.700  MBE +0.214  BA 0.805  MCC 0.618
+ridge     phys     24.5s  RMSE 2.239±0.844 (med 2.088)  R2med 0.612  MBE +0.142  BA 0.772  MCC 0.550
+rf        phys   2854.9s  RMSE 2.082±1.035 (med 1.814)  R2med 0.677  MBE +0.193  BA 0.805  MCC 0.618
+lgbm      fe      258.9s  RMSE 2.035±1.050 (med 1.700)  R2med 0.685  MBE +0.170  BA 0.804  MCC 0.616
+ridge     fe       30.2s  RMSE 2.223±0.827 (med 2.065)  R2med 0.610  MBE +0.126  BA 0.767  MCC 0.542
+rf        fe     3510.3s  RMSE 2.066±1.010 (med 1.803)  R2med 0.675  MBE +0.157  BA 0.807  MCC 0.620

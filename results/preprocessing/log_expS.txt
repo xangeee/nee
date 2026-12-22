@@ -1,0 +1,6 @@
+mlp__S_base_seed1                  135.5s RMSE 2.138±0.988 MAE 1.546 R2med 0.657 MBE +0.137 BA 0.803 MCC 0.614
+mlp__S_base_seed2                   85.4s RMSE 2.124±1.026 MAE 1.541 R2med 0.676 MBE +0.320 BA 0.797 MCC 0.610
+mlp__S_base_seed3                  134.9s RMSE 2.045±1.031 MAE 1.487 R2med 0.683 MBE +0.177 BA 0.805 MCC 0.621
+lgbm__S_base_seed1                  85.0s RMSE 1.981±0.979 MAE 1.428 R2med 0.703 MBE +0.137 BA 0.805 MCC 0.621
+lgbm__S_base_seed2                  85.4s RMSE 1.993±0.985 MAE 1.434 R2med 0.702 MBE +0.133 BA 0.804 MCC 0.615
+S exit 0
