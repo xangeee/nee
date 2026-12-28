@@ -2,7 +2,7 @@
 
 ## Project overview
 
-This project develops and compares machine-learning and deep-learning models that predict **daily Net Ecosystem
+This project develops and compares AI models that predict **daily Net Ecosystem
 Exchange (NEE)** of croplands from satellite-derived and meteorological predictors, using FLUXNET eddy-covariance
 towers as ground truth.
 
@@ -17,35 +17,45 @@ towers as ground truth.
 
 **Models compared.**
 - Baselines: mean predictor, linear and ridge regression.
-- Tree ensembles: Random Forest, gradient boosting, HistGradientBoosting, XGBoost, LightGBM, CatBoost.
+- Tree ensembles: Random Forest, gradient boosting, XGBoost, LightGBM, CatBoost.
 - SVR, MLP, GRU, LSTM.
 - A two-stage model: a sink/source classifier, then a separate regressor for each class.
 
 LightGBM with nested, tower-grouped hyperparameter tuning gave the best overall results across both regression
-and sink/source metrics. 
+and sink/source metrics.
 
 **Deployable models.** The final version of each model type (fitted on all towers, with 30 selected features) is
 exported to ONNX in `models/<run>/`:
 - `model.onnx`: the model, including its fitted preprocessing;
 - `preprocessing/`: the fitted imputer, scaler and clipper, each saved separately;
-- `metadata.json`: target, feature columns, input and output names, required raw columns, and other details.
+- `metadata.json`: target, feature columns, input and output names, required raw columns (and the data sources
+  they come from), and other details.
 
 Prediction from raw data applies the same cleaning and feature engineering as training:
 
 ```python
 from src.inference import NEEPredictor
-pred = NEEPredictor("models/lightgbm_fs30__fe").predict(raw_df)   # site_id, date, nee_pred (g C m-2 d-1)
+pred = NEEPredictor("models/lightgbm_fs30__fe_ee20261227").predict(raw_df)   # site_id, date, nee_pred (g C m-2 d-1)
 ```
+
+The training table is `src.preprocessing.DATA_PATH`: by default the re-extraction `data/data_integrated_cropland_ee20261227.csv`; 
+
+`raw_df` only needs the columns in `metadata["raw_input"]["required_columns"]`: the identifiers, the inputs of the selected engineered features and the selected raw predictors. None of
+the exported models uses Sentinel-1, GLDAS or MODIS LST, so production requests only need ERA5-Land, Sentinel-2,
+MODIS PAR and the elevation (`metadata["raw_input"]["data_sources"]`). 
 
 ### Repository structure
 
 | Path | Content |
 |---|---|
-| `data/data_integrated_cropland.csv` | training dataset|
+| `data/data_integrated_cropland.csv` | original training dataset (FLUXNET + Earth Engine predictors) |
+| `data/data_integrated_cropland_ee20261227.csv` | its Earth Engine re-extraction with the API's code (`feature_extraction/`): current training table (`src.preprocessing.DATA_PATH`) |
 | `notebooks/00_eda.ipynb` … `06_two_stage_model.ipynb` | EDA, preprocessing, feature engineering, feature selection, ML, DL, evaluation, two-stage model |
 | `notebooks/models/` | one notebook per model: data → configuration → LOSO evaluation → final model → ONNX export |
 | `src/` | reusable code: loading and preprocessing, feature engineering and selection, models, validation, metrics, plots, ONNX export and inference |
 | `scripts/` | long LOSO experiments, which write to `results/` |
+| `tests/` | checks of the feature-input lineage and of the exported metadata (`python -m pytest tests -q`) |
+| `feature_extraction/` | re-extraction of the Earth Engine predictors of the training table with the API's code, in batches of ≤ 5000 rows ([README](feature_extraction/README.md)) |
 | `results/` | metrics and predictions per tower, configurations, figures, conclusions |
 | `models/` | exported models |
 
@@ -104,7 +114,6 @@ For every remaining row, the predictors are extracted from Google Earth Engine u
 | MODIS LST (`MODIS/061/MOD21C1`) | `LST_Day`, `LST_Night` (K) | daily, 1 km |
 | MODIS PAR (`MODIS/062/MCD18C2`) | `GMT_0900_PAR`, `GMT_1200_PAR`, `GMT_1500_PAR`, `GMT_2100_PAR` (W m⁻²) | daily, 500 m |
 | GLDAS-2.1 Noah 3-hourly (`NASA/GLDAS/V021/NOAH/G025/T3H`) | `SoilMoi0_10cm_inst`, `SoilMoi40_100cm_inst`, `Wind_f_inst` | mean of the day's images, 1 km |
-| SRTM (`CGIAR/SRTM90_V4`) | `Elevation` (m) | 90 m |
 
 Notes on the extracted values:
 - **Missing values:** when no image is available (for example, cloudy Sentinel-2 scenes or Sentinel-1 orbit gaps),
@@ -112,6 +121,7 @@ Notes on the extracted values:
 - **Sentinel-2 and Sentinel-1 repeat over several days.** Because of the ±5-day window, consecutive days share the
   same acquisitions. 
 - **Unused fetchers:** `dataset_fetchers.py` also contains AgERA5 and further GLDAS variables, which are not part of this training set.
+- **Re-extraction.** `feature_extraction/` samples these predictors again for every row of the training table with the API's current code. 
 
 ### 4. Merge the sources into the training table
 
@@ -124,5 +134,4 @@ Each Earth Engine source is sampled separately and returns its own table. Every 
    `app/services/ee_service.py` (`fetch_ee_data`).
 2. **Attach the FLUXNET columns.** The merged predictors are joined back to the filtered FLUXNET rows from step 2. This adds `SITE_ID`, `filename`, `IGBP`, the NEE variants, the QC flags, the random uncertainty and `GPP_NT_VUT_REF`.
 
-The result is `data/data_integrated_cropland.csv`, with 44,880 rows (tower-days) and 56 towers covering
-2017–2024. Each `id` is unique and there are no duplicate (`SITE_ID`, date) pairs. 
+

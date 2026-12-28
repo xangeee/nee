@@ -1,0 +1,57 @@
+{
+  "model": "catboost",
+  "feature_set": "fe",
+  "best_params": {
+    "learning_rate": 0.03518238481352625,
+    "iterations": 1300,
+    "depth": 7,
+    "l2_leaf_reg": 5.800632299933359,
+    "rsm": 0.3967343758953441,
+    "bagging_temperature": 1.286848381185602
+  },
+  "source": "consensus of nested LOSO tuning (catboost_nested__fe_folds.csv)",
+  "pipeline_params": {
+    "memory": null,
+    "steps": [
+      [
+        "pre",
+        "Pipeline(steps=[('passthrough', 'passthrough')])"
+      ],
+      [
+        "model",
+        "CatBoostRegressor(allow_writing_files=False, bagging_temperature=1.286848381185602, depth=7, iterations=1300, l2_leaf_reg=5.800632299933359, learning_rate=0.03518238481352625, loss_function='RMSE', random_seed=42, rsm=0.3967343758953441, thread_count=2, verbose=0)"
+      ]
+    ],
+    "transform_input": null,
+    "verbose": false,
+    "pre": "Pipeline(steps=[('passthrough', 'passthrough')])",
+    "model": "CatBoostRegressor(allow_writing_files=False, bagging_temperature=1.286848381185602, depth=7, iterations=1300, l2_leaf_reg=5.800632299933359, learning_rate=0.03518238481352625, loss_function='RMSE', random_seed=42, rsm=0.3967343758953441, thread_count=2, verbose=0)",
+    "pre__memory": null,
+    "pre__steps": [
+      [
+        "passthrough",
+        "passthrough"
+      ]
+    ],
+    "pre__transform_input": null,
+    "pre__verbose": false,
+    "pre__passthrough": "passthrough",
+    "model__iterations": 1300,
+    "model__learning_rate": 0.03518238481352625,
+    "model__depth": 7,
+    "model__l2_leaf_reg": 5.800632299933359,
+    "model__rsm": 0.3967343758953441,
+    "model__loss_function": "RMSE",
+    "model__thread_count": 2,
+    "model__random_seed": 42,
+    "model__verbose": 0,
+    "model__bagging_temperature": 1.286848381185602,
+    "model__allow_writing_files": false
+  },
+  "feature_selection": {
+    "k": 30,
+    "method": "grouped_perm",
+    "redundancy": 0.95,
+    "n_candidates": 91
+  }
+}

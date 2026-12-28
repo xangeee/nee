@@ -43,7 +43,7 @@ def add_physical_features(df: pd.DataFrame) -> pd.DataFrame:
     out["wind10"] = np.hypot(out["u_component_of_wind_10m"], out["v_component_of_wind_10m"])
     out["ssrd_mj"] = out["surface_solar_radiation_downwards"] / 1e6
     out["shf_mj"] = out["surface_sensible_heat_flux"] / 1e6
-    out["precip_mm"] = out["total_precipitation"] * 1000.0
+    out["precip_mm"] = out["total_precipitation"] * 1000.0   # daily total (m -> mm)
     out["par_mean"] = out[PAR_COLS].mean(axis=1, skipna=True)  # NaN if all missing
     out["lst_day_c"] = out["lst_day"] - K0
     out["lst_night_c"] = out["lst_night"] - K0
@@ -97,6 +97,14 @@ def add_temporal_features(df: pd.DataFrame) -> pd.DataFrame:
     return pd.concat([df, pd.concat(parts).loc[df.index]], axis=1)
 
 
+# Meaning of the raw column total_precipitation that precip_mm is computed from: the daily
+# precipitation total (m, sum of ERA5-Land's total_precipitation_hourly). The original
+# training table held the daily mean of ERA5-Land's running total under the same name.
+# Exported models record this value in metadata["raw_input"]["total_precipitation"];
+# NEEPredictor refuses models that use precipitation without it.
+PRECIPITATION_DEFINITION = "daily_total"
+
+
 ENGINEERED_RAW_DROP = [
     # Raw columns superseded by unit-converted versions (identical information)
     "temperature_2m", "dewpoint_temperature_2m", "lst_day", "lst_night",
@@ -105,26 +113,52 @@ ENGINEERED_RAW_DROP = [
 ]
 
 
-# Raw columns read by add_physical_features / _site_rolling (after prepare_raw,
-# which also needs year / month / day to build the date).
-PHYSICAL_INPUTS = ["temperature_2m", "dewpoint_temperature_2m", "u_component_of_wind_10m",
-                   "v_component_of_wind_10m", "surface_solar_radiation_downwards",
-                   "surface_sensible_heat_flux", "total_precipitation", *PAR_COLS,
-                   "lst_day", "lst_night", "ndvi", "evi2", "b8", "latitude"]
-TEMPORAL_INPUTS = ["volumetric_soil_water_layer_1"]
+# Lineage of every engineered feature: the raw columns (after prepare_raw) it is
+# computed from.  Used to list the minimum raw input of an exported model.
+# tests/test_feature_inputs.py checks this map against build_features.
+_T, _TD = "temperature_2m", "dewpoint_temperature_2m"
+_SSRD, _P, _SWC = "surface_solar_radiation_downwards", "total_precipitation", "volumetric_soil_water_layer_1"
+PHYSICAL_FEATURE_INPUTS = {
+    "t2m_c": [_T], "td2m_c": [_TD], "vpd_kpa": [_T, _TD], "rh": [_T, _TD],
+    "wind10": ["u_component_of_wind_10m", "v_component_of_wind_10m"],
+    "ssrd_mj": [_SSRD], "shf_mj": ["surface_sensible_heat_flux"], "precip_mm": [_P],
+    "par_mean": PAR_COLS,
+    "lst_day_c": ["lst_day"], "lst_night_c": ["lst_night"], "lst_range": ["lst_day", "lst_night"],
+    "lst_minus_t2m": ["lst_day", _T],
+    "apar_ndvi": ["ndvi", _SSRD], "apar_evi2": ["evi2", _SSRD], "apar_nirv": ["ndvi", "b8", _SSRD],
+    "nirv": ["ndvi", "b8"],
+    # + the date (year / month / day); latitude flips the season in the southern hemisphere
+    "doy_sin": ["latitude"], "doy_cos": ["latitude"], "day_length_h": ["latitude"],
+}
+TEMPORAL_FEATURE_INPUTS = {
+    "t2m_mean_7d": [_T], "t2m_mean_30d": [_T], "gdd10_sum_90d": [_T],
+    "precip_sum_7d": [_P], "precip_sum_30d": [_P], "vpd_mean_7d": [_T, _TD], "ssrd_mean_7d": [_SSRD],
+    "swc1_mean_30d": [_SWC], "swc1_anom_30d": [_SWC],
+    "ndvi_max_60d": ["ndvi"], "ndvi_rel_max60": ["ndvi"], "ndvi_mean_15d": ["ndvi"],
+    "ndvi_mean_45d": ["ndvi"], "ndvi_trend": ["ndvi"], "evi2_trend": ["evi2"],
+    "lst_day_mean_7d": ["lst_day"],
+}
 IDENTIFIER_INPUTS = [SITE_COL, "year", "month", "day"]
 
 
+def feature_inputs(temporal: bool) -> dict[str, list[str]]:
+    """Engineered feature -> raw input columns, for build_features(temporal=...)."""
+    return PHYSICAL_FEATURE_INPUTS | (TEMPORAL_FEATURE_INPUTS if temporal else {})
+
+
+def engineering_inputs(temporal: bool) -> list[str]:
+    """Every raw column read by build_features(temporal=...)."""
+    return list(dict.fromkeys(c for cols in feature_inputs(temporal).values() for c in cols))
+
+
 def required_raw_columns(temporal: bool, features: list[str]) -> list[str]:
-    """Raw input columns needed to build `features` with build_features(temporal=...):
-    identifiers, the inputs of the engineered features, and the selected raw predictors."""
-    inputs = PHYSICAL_INPUTS + (TEMPORAL_INPUTS if temporal else [])
-    need = IDENTIFIER_INPUTS + inputs
-    # one-row probe: every column build_features adds is engineered, not a raw input
-    probe = pd.DataFrame({c: [1.0] for c in inputs}
-                         | {SITE_COL: ["probe"], DATE_COL: pd.to_datetime(["2020-01-01"])})
-    engineered = set(build_features(probe, temporal=temporal).columns) - set(probe.columns)
-    need += [f for f in features if f not in engineered]
+    """Minimum raw input to build `features`: the identifiers, the inputs of the
+    selected engineered features and the selected raw predictors (in that order).
+    Inputs of engineered features that were not selected are not required."""
+    lineage = feature_inputs(temporal)
+    need = list(IDENTIFIER_INPUTS)
+    for f in features:
+        need += lineage.get(f, [f])
     return list(dict.fromkeys(need))
 
 

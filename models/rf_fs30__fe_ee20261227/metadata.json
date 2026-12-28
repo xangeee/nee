@@ -1,0 +1,262 @@
+{
+  "model_name": "rf_fs30__fe_ee20261227",
+  "created_utc": "2026-12-28T12:33:02+00:00",
+  "target_column": "nee_vut_ref",
+  "target_unit": "g C m-2 d-1",
+  "sign_convention": "NEE > 0: CO2 source (emission); NEE < 0: CO2 sink (uptake)",
+  "feature_columns": [
+    "mtci",
+    "apar_nirv",
+    "par_mean",
+    "elevation",
+    "td2m_c",
+    "nir_swir2",
+    "gmt_2100_par",
+    "gmt_1500_par",
+    "doy_cos",
+    "ci_re2",
+    "doy_sin",
+    "evaporation_from_bare_soil",
+    "evi2_trend",
+    "ndvi_max_60d",
+    "ndre3",
+    "gmt_1200_par",
+    "evi",
+    "leaf_area_index_low_vegetation",
+    "t2m_c",
+    "ssrd_mean_7d",
+    "u_component_of_wind_10m",
+    "precip_mm",
+    "ci_re3",
+    "ndvi_mean_45d",
+    "ndvi_mean_15d",
+    "gdd10_sum_90d",
+    "gmt_0900_par",
+    "shf_mj",
+    "b4",
+    "b7"
+  ],
+  "n_features": 30,
+  "onnx_model_path": "model.onnx",
+  "paths_relative_to": "the directory containing this metadata file",
+  "onnx_opset": {
+    "ai.onnx": 17,
+    "ai.onnx.ml": 1
+  },
+  "input": {
+    "name": "features",
+    "dtype": "float64",
+    "shape": [
+      "n_rows",
+      30
+    ],
+    "missing_values": "NaN",
+    "columns": "feature_columns, in this order"
+  },
+  "output": {
+    "name": "nee",
+    "dtype": "float32",
+    "shape": [
+      "n_rows"
+    ],
+    "unit": "g C m-2 d-1"
+  },
+  "estimator": "RandomForestRegressor",
+  "inference": "features -> model.onnx (imputer -> trees) -> nee",
+  "preprocessing": {
+    "embedded_in_model_onnx": true,
+    "steps": [
+      {
+        "name": "imputer",
+        "onnx_path": "preprocessing/imputer.onnx",
+        "n_inputs": 30,
+        "n_outputs": 48,
+        "type": "SimpleImputer",
+        "params_path": "preprocessing/imputer.json"
+      }
+    ],
+    "note": "Fitted on all training towers. Already inside model.onnx - do not apply again; the separate files are for inspection and reuse."
+  },
+  "raw_input": {
+    "required_columns": [
+      "site_id",
+      "year",
+      "month",
+      "day",
+      "mtci",
+      "ndvi",
+      "b8",
+      "surface_solar_radiation_downwards",
+      "gmt_0900_par",
+      "gmt_1200_par",
+      "gmt_1500_par",
+      "gmt_2100_par",
+      "elevation",
+      "dewpoint_temperature_2m",
+      "nir_swir2",
+      "latitude",
+      "ci_re2",
+      "evaporation_from_bare_soil",
+      "evi2",
+      "ndre3",
+      "evi",
+      "leaf_area_index_low_vegetation",
+      "temperature_2m",
+      "u_component_of_wind_10m",
+      "total_precipitation",
+      "ci_re3",
+      "surface_sensible_heat_flux",
+      "b4",
+      "b7"
+    ],
+    "data_sources": {
+      "request (tower and date)": [
+        "site_id",
+        "year",
+        "month",
+        "day",
+        "latitude"
+      ],
+      "Sentinel-2 L2A (COPERNICUS/S2_SR_HARMONIZED) and indices": [
+        "mtci",
+        "ndvi",
+        "b8",
+        "nir_swir2",
+        "ci_re2",
+        "evi2",
+        "ndre3",
+        "evi",
+        "ci_re3",
+        "b4",
+        "b7"
+      ],
+      "ERA5-Land hourly (ECMWF/ERA5_LAND/HOURLY)": [
+        "surface_solar_radiation_downwards",
+        "dewpoint_temperature_2m",
+        "evaporation_from_bare_soil",
+        "leaf_area_index_low_vegetation",
+        "temperature_2m",
+        "u_component_of_wind_10m",
+        "total_precipitation",
+        "surface_sensible_heat_flux"
+      ],
+      "MODIS PAR (MODIS/062/MCD18C2)": [
+        "gmt_0900_par",
+        "gmt_1200_par",
+        "gmt_1500_par",
+        "gmt_2100_par"
+      ],
+      "SRTM (CGIAR/SRTM90_V4), as in the API": [
+        "elevation"
+      ]
+    },
+    "note": "minimum input: the identifiers, the inputs of the selected engineered features and the selected raw predictors; other columns are ignored",
+    "total_precipitation": "daily_total",
+    "total_precipitation_note": "daily precipitation total (m): sum of the day's ERA5-Land total_precipitation_hourly values",
+    "missing_value_code": -9999.0,
+    "cleaning": "src.preprocessing.prepare_raw: lower-case column names, date from year/month/day, -9999 -> NaN in numeric columns, sort by site_id and date"
+  },
+  "feature_engineering": {
+    "function": "src.feature_engineering.build_features",
+    "temporal": true,
+    "feature_set": "fe",
+    "history": "rolling windows look back up to 90 days per tower (min_periods=1): pass each tower with at least 90 earlier days, otherwise its first days use shorter windows"
+  },
+  "feature_selection": {
+    "method": "grouped_perm",
+    "k": 30,
+    "n_candidates": 91,
+    "note": "selected once on all training towers; only feature_columns are used"
+  },
+  "inference_entry_point": "from src.inference import NEEPredictor; NEEPredictor('models/rf_fs30__fe_ee20261227').predict(raw_dataframe)",
+  "training": {
+    "data_file": "data_integrated_cropland_ee20261227.csv",
+    "n_rows": 44880,
+    "n_towers": 56,
+    "date_min": "2017-01-01",
+    "date_max": "2024-12-31"
+  },
+  "configuration": {
+    "model": "random_forest",
+    "feature_set": "fe",
+    "best_params": {
+      "bootstrap": true,
+      "ccp_alpha": 0.0,
+      "criterion": "squared_error",
+      "max_depth": null,
+      "max_features": 0.33,
+      "max_leaf_nodes": null,
+      "max_samples": 0.5,
+      "min_impurity_decrease": 0.0,
+      "min_samples_leaf": 5,
+      "min_samples_split": 2,
+      "min_weight_fraction_leaf": 0.0,
+      "monotonic_cst": null,
+      "n_estimators": 300,
+      "n_jobs": 2,
+      "oob_score": false,
+      "random_state": 42,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "source": "defaults of src.models.random_forest (nested search: no gain on 27/56 folds)",
+    "feature_selection": {
+      "k": 30,
+      "method": "grouped_perm",
+      "redundancy": 0.95,
+      "n_candidates": 91
+    }
+  },
+  "software_versions": {
+    "python": "3.11.7",
+    "numpy": "1.26.4",
+    "pandas": "2.1.4",
+    "sklearn": "1.6.1",
+    "onnx": "1.17.0",
+    "onnxruntime": "1.26.0",
+    "skl2onnx": "1.21.0",
+    "lightgbm": "4.7.0",
+    "catboost": "1.2.10",
+    "torch": "2.15.0+cpu"
+  },
+  "loso_validation": {
+    "description": "Leave-One-Site-Out CV; metrics per validation tower, aggregated across towers",
+    "n_towers": 56,
+    "rmse_mean": 2.0647,
+    "rmse_std": 1.2562,
+    "rmse_median": 1.6758,
+    "mae_mean": 1.495,
+    "mae_std": 1.141,
+    "mae_median": 1.1521,
+    "r2_mean": 0.4294,
+    "r2_std": 1.1938,
+    "r2_median": 0.7115,
+    "mbe_mean": 0.2079,
+    "mbe_std": 1.4219,
+    "mbe_median": 0.1111,
+    "r_mean": 0.8125,
+    "r_std": 0.1831,
+    "r_median": 0.8764,
+    "balanced_accuracy_mean": 0.8098,
+    "balanced_accuracy_std": 0.1057,
+    "balanced_accuracy_median": 0.8365,
+    "f1_macro_mean": 0.796,
+    "f1_macro_std": 0.1426,
+    "f1_macro_median": 0.8353,
+    "mcc_mean": 0.6303,
+    "mcc_std": 0.2098,
+    "mcc_median": 0.6822
+  },
+  "onnx_parity_check": {
+    "description": "raw CSV -> NEEPredictor (prepare_raw, build_features, ONNX) vs. the fitted Python model, all training rows",
+    "n_rows": 44880,
+    "n_missing_predictions": 0,
+    "max_abs_diff": 6.510824295702378e-06,
+    "mean_abs_diff": 2.1052360862458144e-07,
+    "p99_abs_diff": 1.7268233141631815e-06,
+    "n_rows_above_tolerance": 0,
+    "tolerance": 0.001,
+    "sign_agreement": 1.0,
+    "passed": true
+  }
+}

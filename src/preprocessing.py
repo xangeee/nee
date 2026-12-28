@@ -2,6 +2,7 @@
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import numpy as np
@@ -12,7 +13,14 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DATA_PATH = PROJECT_ROOT / "data" / "data_integrated_cropland.csv"
+# Training table. The default is the Earth Engine re-extraction (feature_extraction/), where
+# total_precipitation is the daily precipitation total and Elevation is the SRTM elevation, as
+# in the API. Another table can be used with the environment variable NEE_DATA_PATH. In the
+# original table (ORIGINAL_DATA_PATH) total_precipitation is the daily mean of ERA5-Land's
+# running total, which the current feature code does not expect: do not train on it.
+ORIGINAL_DATA_PATH = PROJECT_ROOT / "data" / "data_integrated_cropland.csv"
+DATA_PATH = Path(os.environ.get("NEE_DATA_PATH",
+                                PROJECT_ROOT / "data" / "data_integrated_cropland_ee20261227.csv"))
 
 TARGET = "nee_vut_ref"          # g C m-2 day-1 ; >0 source, <0 sink
 SITE_COL = "site_id"

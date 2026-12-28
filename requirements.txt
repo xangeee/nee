@@ -20,3 +20,7 @@ joblib
 nbformat
 nbconvert
 jupyter
+pytest==7.4.0
+
+# Feature extraction from Google Earth Engine (feature_extraction/)
+earthengine-api

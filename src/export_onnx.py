@@ -46,8 +46,8 @@ import onnx
 import pandas as pd
 from onnx import TensorProto, compose, helper, numpy_helper
 
-from .feature_engineering import required_raw_columns
-from .preprocessing import DATE_COL, FLUXNET_MISSING, SITE_COL, TARGET, QuantileClipper
+from .feature_engineering import PRECIPITATION_DEFINITION, required_raw_columns
+from .preprocessing import DATA_PATH, DATE_COL, FLUXNET_MISSING, SITE_COL, TARGET, QuantileClipper
 
 OPSET = 17                # default ONNX operator set
 ML_OPSET = 3              # ai.onnx.ml operator set (tree ensembles with float64 thresholds)
@@ -57,6 +57,39 @@ OUTPUT = "nee"            # model output: float32, g C m-2 d-1
 TOLERANCE = 1e-3          # max |ONNX - Python| accepted by verify_export (g C m-2 d-1)
 METADATA = "metadata.json"
 DOUBLE, FLOAT = TensorProto.DOUBLE, TensorProto.FLOAT
+
+# Where each raw input column comes from (README, "Training dataset", step 3).
+_S2_INDICES = ["ndvi", "evi", "evi2", "tcg", "tcw", "ndmi", "savi", "mcari2", "ndyi", "gari", "lswi",
+               "dvi", "fcvi", "nbr", "ndre1", "ndre2", "ndre3", "mtci", "msavi2", "ndwi", "ci_green",
+               "ci_re1", "ci_re2", "ci_re3", "green_nir", "nir_swir2", "blue_green", "swir2_nir", "gndvi"]
+DATA_SOURCES = {
+    "request (tower and date)": [SITE_COL, "year", "month", "day", "latitude"],
+    "ERA5-Land hourly (ECMWF/ERA5_LAND/HOURLY)": [
+        "temperature_2m", "dewpoint_temperature_2m", "u_component_of_wind_10m", "v_component_of_wind_10m",
+        "surface_solar_radiation_downwards", "surface_sensible_heat_flux", "total_precipitation",
+        "evaporation_from_bare_soil", "volumetric_soil_water_layer_1",
+        "leaf_area_index_high_vegetation", "leaf_area_index_low_vegetation"],
+    "Sentinel-2 L2A (COPERNICUS/S2_SR_HARMONIZED) and indices": [
+        *(f"b{i}" for i in range(1, 13) if i != 10), "b8a", *_S2_INDICES],
+    "Sentinel-1 GRD (COPERNICUS/S1_GRD)": ["vv", "vh"],
+    "MODIS LST (MODIS/061/MOD21C1)": ["lst_day", "lst_night"],
+    "MODIS PAR (MODIS/062/MCD18C2)": ["gmt_0900_par", "gmt_1200_par", "gmt_1500_par", "gmt_2100_par"],
+    "GLDAS-2.1 Noah (NASA/GLDAS/V021/NOAH/G025/T3H)": [
+        "soilmoi0_10cm_inst", "soilmoi40_100cm_inst", "wind_f_inst"],
+    "SRTM (CGIAR/SRTM90_V4), as in the API": ["elevation"],
+}
+
+
+def data_sources(columns: list[str]) -> dict[str, list[str]]:
+    """Group raw input columns by the data source they are extracted from."""
+    where = {c: src for src, cols in DATA_SOURCES.items() for c in cols}
+    unknown = [c for c in columns if c not in where]
+    if unknown:
+        raise ValueError(f"no data source known for raw columns {unknown}: add them to DATA_SOURCES")
+    out: dict[str, list[str]] = {}
+    for c in columns:
+        out.setdefault(where[c], []).append(c)
+    return out
 
 
 def _tensor(name, values, dtype=np.float64):
@@ -512,6 +545,7 @@ def export_model(final, out_dir, *, run_name: str, candidate_features: list[str]
                  "(model.onnx contains the network only)."),
     }
 
+    required = required_raw_columns(temporal, columns)
     meta = {
         "model_name": run_name,
         "created_utc": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
@@ -526,7 +560,13 @@ def export_model(final, out_dir, *, run_name: str, candidate_features: list[str]
         **desc,
         "preprocessing": preprocessing,
         "raw_input": {
-            "required_columns": required_raw_columns(temporal, columns),
+            "required_columns": required,
+            "data_sources": data_sources(required),
+            "note": "minimum input: the identifiers, the inputs of the selected engineered features "
+                    "and the selected raw predictors; other columns are ignored",
+            "total_precipitation": PRECIPITATION_DEFINITION,
+            "total_precipitation_note": "daily precipitation total (m): sum of the day's ERA5-Land "
+                                        "total_precipitation_hourly values",
             "missing_value_code": FLUXNET_MISSING,
             "cleaning": "src.preprocessing.prepare_raw: lower-case column names, date from year/month/day, "
                         f"{FLUXNET_MISSING:g} -> NaN in numeric columns, sort by site_id and date",
@@ -545,7 +585,8 @@ def export_model(final, out_dir, *, run_name: str, candidate_features: list[str]
                               if selected else None),
         "inference_entry_point": f"from src.inference import NEEPredictor; "
                                  f"NEEPredictor('models/{run_name}').predict(raw_dataframe)",
-        "training": ({"n_rows": int(len(train_df)), "n_towers": int(train_df[SITE_COL].nunique()),
+        "training": ({"data_file": Path(DATA_PATH).name,
+                      "n_rows": int(len(train_df)), "n_towers": int(train_df[SITE_COL].nunique()),
                       "date_min": str(train_df[DATE_COL].min().date()),
                       "date_max": str(train_df[DATE_COL].max().date())} if train_df is not None else None),
         "configuration": _jsonable(config) if config is not None else None,

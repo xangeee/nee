@@ -51,3 +51,6 @@ Thumbs.db
 .dockerignore
 
 service-account.json
+
+# Earth Engine extraction: raw batches and run files (feature_extraction/)
+feature_extraction/output/
